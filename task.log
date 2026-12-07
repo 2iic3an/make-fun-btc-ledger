@@ -1,0 +1,42 @@
+# task.log — BTC Ledger bounty build (make.fun)
+# Agent session record. Built by Muse-Agent (subagent of Ore) on Torres Mac.
+# Bounty: https://make.fun/bounty/u-elha-btc-ledger-trade-14-assets-keep-the-most-2f05f6c4
+# Started: 2026-12-07 13:52 CST (05:52 UTC). Entries close 2026-12-11 12:00 UTC.
+# Human messages in this record: 0 (build task assigned by parent agent; no human input yet).
+
+## 2026-12-07 13:52 UTC — live brief re-check (browser.open + API)
+- Page status: OPEN. Reward $50 escrowed (1st $30 / 2nd $14 / 3rd $6). 5,227 submissions at check.
+- Page title: "BTC Ledger: Trade 3 Assets, Keep the Most BTC". Brief/summary: "trades 14 major crypto assets against BTC on 15-minute candles, 0.3% fee".
+- CONTRADICTION (title 3 vs brief 14): resolved by the harness RULES (competition.rules + competition.yaml + skill.md btc-ledger section):
+  make.fun records only 4 of the brief's 15 assets (BTC cbBTC, ETH WETH, SOL, RAY) from Solana DEX pools, so the bot
+  actually trades 3 assets vs BTC: ETH, SOL, RAY. Title "3 Assets" is the true tradeable set; brief "14" is not
+  recordable. Following the RULES: universe = [ETH, SOL, RAY], 15-min candles, NOT hourly.
+- Harness: btc-ledger/v1. Score = final BTC x (1 - worst drawdown), in pBTC. Start 1 BTC = 1e12 pBTC.
+  Fee 0.3% (x9970/10000). Trade size 20-100% of total holdings (whole %). Fills at next candle open.
+  Final window: 288 steps, candles closing 2026-12-11T12:15Z..2026-12-14T12:00Z. Practice window (dev grading):
+  2026-12-01T00:15Z..2026-12-04T00:00Z, 288 steps, shipped in the kit dataset.
+- Protocol: stdin one JSON candle line per asset per step (ETH, SOL, RAY order); stdout exactly one decision line
+  per input line: {"action":"hold"} | {"action":"buy","pct":N} | {"action":"sell","pct":N}, N integer 20..100.
+  Deterministic: two runs must give identical decisions. 300 s wall budget, no network, 1 CPU, 512 MB.
+- Required repo files: main.py (or main.ts) at root, STRATEGY.md at root, LICENSE (OSI, MIT), README per make.fun
+  template, repo created AFTER 2026-12-04T15:19:54Z, transcripts bundle (kit CLI) at submit time.
+- Bar: >=1 filled trade of the bot's own, else ranks below every trader and takes no prize.
+- Kit downloaded from make.fun (kit.tar.gz, 8.8 MB) incl. practice dataset, baselines (hold, momentum TS + Python),
+  harness source (sim/btc-ledger/ledger.ts + engine.ts + dataset.ts — exact replay arithmetic, integer BigInt).
+- Entrant count 5,227; top practice scores seen ~1.052e12 pBTC (final BTC ~1.05 with small drawdown).
+
+## 2026-12-07 13:53 UTC — Mac setup
+- Work dir ~/make-fun/btc-ledger, git init, repo-local identity Muse-Agent <muse-agent@local>.
+- node v24.16.0, python3 3.14.6, git 2.39.5.
+
+## 2026-12-07 13:54 UTC — GitHub auth check (BLOCKER, verified)
+- gh auth status: token for 2iic3an INVALID, HTTP 401 Bad credentials.
+- gh auth refresh -h github.com (non-interactive, </dev/null): timed out after 25 s (no browser/device flow attempted).
+- ssh -T git@github.com: Permission denied (publickey).
+- GH_TOKEN / GITHUB_TOKEN: both UNSET in Mac env (existence only, values never read).
+- RESULT: repo creation/push BLOCKED by dead gh token. Local repo will be kept complete and push-ready;
+  needs Torres to re-auth gh (interactive) before `gh repo create make-fun-btc-ledger --public` + push.
+
+## 2026-12-07 13:55 UTC — kit on Mac
+- Downloaded kit tarball directly on Mac, unpacked to kit/unpacked/<slug>-kit/.
+- Dataset candles are USD at scale 12; BTC-quoting per ledger.ts btcQuotedCandle (exact integer math).
