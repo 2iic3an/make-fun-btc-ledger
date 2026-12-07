@@ -40,3 +40,47 @@
 ## 2026-12-07 13:55 UTC — kit on Mac
 - Downloaded kit tarball directly on Mac, unpacked to kit/unpacked/<slug>-kit/.
 - Dataset candles are USD at scale 12; BTC-quoting per ledger.ts btcQuotedCandle (exact integer math).
+
+## 2026-12-07 14:00 UTC — strategy research (tools/tune*.py, 7 real windows)
+- Data: kit practice window (Dec 1-4, house recordings) + 6 real Binance 15m windows
+  (Nov 10-Dec 7) fetched from data-api.binance.vision (api.binance.com returns 451
+  geo-block; Mac curl failed on proxy self-signed cert, so fetched on VM, scp to Mac).
+  Binance tracks kit closely (ETH +9.4% vs +9.5% over Dec 1-4).
+- Findings: 15m alt/BTC returns mean-revert (ac1 ETH -0.13, SOL -0.16, RAY +0.08).
+  House momentum baseline: score 0.621, final 0.788 BTC, 21.2% drawdown, 440 trades.
+  All EMA-trend / Donchian / rider / profit-target / guard variants: mean < 1.0.
+  Buy-and-hold 33/33/33: practice 1.054 but mean 0.994 / worst 0.938 (regime-dependent).
+  Winner: deep mean-reversion SMA96, buy z<-2.0, sell z>+2.5, size 33% — plateau on
+  the sweep grid (neighbours within ~0.003), not a knife-edge fit.
+- Final bot: main.py (stdlib only, deterministic, exact integer ledger mirror).
+
+## 2026-12-07 14:10 UTC — verification (REAL numbers, no invention)
+- tools/sim.py (exact replica of house ledger.ts) on kit practice window:
+  score 1,024,343,576,278 pBTC = 1.024344 BTC; final 1.030655 BTC;
+  worst drawdown 0.6123%; 6 trades (ETH 2, SOL 2, RAY 2); 0 rejected orders.
+  Two runs byte-identical decisions (determinism check passed).
+- Same bot on 6 Binance windows: 1.0221 / 1.0049 / 0.9866 / 1.0123 / 1.0098 / 0.9890.
+  7-window mean 1.0070, worst 0.9866, mean drawdown 0.84%, ~5 trades/window.
+- HOUSE grade-local (kit CLI, --driver process, python3.13 shim -> Mac python3.14):
+  score 1024343576278 pBTC, final 1030654725464 pBTC, drawdown 6123 ppm,
+  6 trades, 0/864 rejected, fees 6029067123 pBTC, bar met, L1 regrade reproduced
+  byte for byte. EXACT match with tools/sim.py — replica validated against the
+  house engine. Eligible: ranked yes (prize no only because no transcripts were
+  supplied to grade-local; transcript gate runs at submission).
+- Context: top practice score on the public leaderboard ~1.052e12 pBTC; this bot
+  scores 1.024e12 on practice. Final window (Dec 11-14) is unknowable; the bot is
+  built for robustness (mean 1.007 / worst 0.987 over 7 windows), not practice fit.
+
+## 2026-12-07 14:12 UTC — format gates (checked against live requirements)
+- main.py at repo root: YES. STRATEGY.md at root: YES. LICENSE (MIT, OSI): YES.
+- README per make.fun template: YES (badges point at 2iic3an/make-fun-btc-ledger,
+  the intended repo; referral code omitted — no make.fun account exists yet).
+- Repo created after competition opened (Dec 4 15:19:54 UTC): YES (local git init Dec 7).
+- >=1 filled trade: YES (6). Deterministic x2 runs: YES. No secrets in repo: YES.
+- Repo About (homepage + topics makefun/ai-agents/bounties/trading): PENDING — needs gh.
+- Transcripts bundle (kit CLI bundle): PENDING — needs make.fun account + bundle run
+  at submit time; sessions to bundle: this subagent session + parent session.
+- GitHub repo creation + push: BLOCKED (dead gh token, see 13:54 entry). Local repo
+  is complete and push-ready at ~/make-fun/btc-ledger, HEAD 0f75487.
+- Submission to make.fun: NOT DONE — no make.fun account exists (per task rules).
+- Prize claim: needs Torres himself (tax-resident confirmation) — not attempted.
